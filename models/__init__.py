@@ -1,3 +1,3 @@
-from .discord_settings_model import Base, DiscordBotSettings
+from .discord_settings_model import  DiscordBotSettings
 
-__all__ = ["Base", "DiscordBotSettings"]
+__all__ = ["DiscordBotSettings"]

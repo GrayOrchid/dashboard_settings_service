@@ -4,7 +4,7 @@ from typing import List
 
 from core.db import get_db
 from services import DiscordSettingsService
-from schemas import DiscordBotSettingsUpdate, DiscordBotSettingsResponse
+from schemas import DiscordBotSettingsUpdate, DiscordBotSettingsResponse,BanwordOperation
 
 router = APIRouter(prefix="/discord/settings", tags=["Discord Settings"])
 
@@ -31,3 +31,18 @@ async def get_settings_by_server(server_id: str, db: AsyncSession = Depends(get_
 async def update_settings(server_id: str, payload: DiscordBotSettingsUpdate, db: AsyncSession = Depends(get_db)):
     service = DiscordSettingsService(db)
     return await service.update_server_settings(server_id, payload)
+
+
+@router.patch("/{server_id}/banwords/add", response_model=DiscordBotSettingsResponse)
+async def add_banword_endpoint(
+    server_id: str,
+    payload: BanwordOperation,
+    db: AsyncSession = Depends(get_db)
+):
+    service = DiscordSettingsService(db)
+    return await service.add_banwords(server_id, payload.words)
+
+@router.patch("/{server_id}/banwords/remove", response_model=DiscordBotSettingsResponse)
+async def remove_banword_endpoint(server_id: str, word: str, db: AsyncSession = Depends(get_db)):
+    service = DiscordSettingsService(db)
+    return await service.remove_banword(server_id, word)

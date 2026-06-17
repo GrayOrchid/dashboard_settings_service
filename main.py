@@ -1,30 +1,44 @@
-# main.py
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
-from core import settings
-from core.db import engine
-from models import Base
-from routes import v1_router
+from fastapi.middleware.cors import CORSMiddleware
 
-# Убедись, что здесь в скобках написано app: FastAPI
+from core.config import settings
+from routes import v1_router
+from core.db.database import engine, direct_engine, get_db
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # При старте создаем таблицы
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
     yield
-    # При выключении закрываем коннект
     await engine.dispose()
+    await direct_engine.dispose()
 
 app = FastAPI(
     title="Bot Dashboard Backend",
     version="1.0.0",
-    docs_url="/docs" if settings.ENV == "development" else None,
+    docs_url="/docs",
     lifespan=lifespan
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 app.include_router(v1_router, prefix="/api")
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("main:app", host="127.0.0.1", port=8080, reload=True)
+    import asyncio
+    import sys
+
+    if sys.platform == 'win32':
+        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+
+    uvicorn.run(
+        "main:app",
+        host=settings.SERVER_HOST,
+        port=settings.SERVER_PORT,
+        reload=settings.ENV == "development"
+    )

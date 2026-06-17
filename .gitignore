@@ -26,3 +26,6 @@ __pycache__/
 # Логи и окружение
 *.log
 .env
+
+test_db.py
+test.py
