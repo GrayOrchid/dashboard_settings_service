@@ -1,2 +1,3 @@
 from .config import settings
-__all__ = ["settings"]
+from .repository import BaseRepository
+__all__ = ["settings","BaseRepository"]

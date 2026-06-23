@@ -1,10 +1,9 @@
-from sqlalchemy import String, Boolean, ARRAY, Enum
+from sqlalchemy import String
 from sqlalchemy.orm import Mapped, mapped_column
-from constants import DEFAULT_BANWORDS, PunishmentType
+from common import BotBaseSettingsModel
 from core.db import Base
 
-
-class DiscordBotSettings(Base):
+class DiscordBotSettings(Base, BotBaseSettingsModel):
     __tablename__ = "discord_bot_settings"
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
@@ -20,11 +19,4 @@ class DiscordBotSettings(Base):
     autorole_id: Mapped[str | None] = mapped_column(String(50), nullable=True)
     mute_role_id: Mapped[str | None] = mapped_column(String(50), nullable=True)
 
-    is_moderation_enabled: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
-    is_banwords_enabled: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
-    banwords: Mapped[list[str]] = mapped_column(ARRAY(String(100)), default=DEFAULT_BANWORDS, server_default="{}")
-    banword_punishment: Mapped[PunishmentType] = mapped_column(
-        Enum(PunishmentType, native_enum=False),
-        default=PunishmentType.WARN,
-        server_default="warn"
-    )
+
