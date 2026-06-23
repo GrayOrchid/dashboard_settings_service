@@ -1,3 +1,3 @@
-from .discord_settings_schemas import DiscordBotSettingsResponse, DiscordBotSettingsUpdate,BanwordOperation
+from .discord_settings_schemas import DiscordBotSettingsResponse, DiscordBotSettingsUpdate
 
-__all__ = ["DiscordBotSettingsResponse", "DiscordBotSettingsUpdate", "BanwordOperation"]
+__all__ = ["DiscordBotSettingsResponse", "DiscordBotSettingsUpdate"]

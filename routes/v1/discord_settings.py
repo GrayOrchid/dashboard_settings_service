@@ -4,45 +4,37 @@ from typing import List
 
 from core.db import get_db
 from services import DiscordSettingsService
-from schemas import DiscordBotSettingsUpdate, DiscordBotSettingsResponse,BanwordOperation
+from schemas import DiscordBotSettingsUpdate, DiscordBotSettingsResponse
 
 router = APIRouter(prefix="/discord/settings", tags=["Discord Settings"])
 
+def get_discord_service(db: AsyncSession = Depends(get_db)) -> DiscordSettingsService:
+    return DiscordSettingsService(db)
 
 @router.post("/{server_id}", response_model=DiscordBotSettingsResponse, status_code=status.HTTP_201_CREATED)
-async def create_settings(server_id: str, owner_id: str, db: AsyncSession = Depends(get_db)):
-    service = DiscordSettingsService(db)
-    return await service.create_new_server_settings(server_id, owner_id)
-
+async def create_settings(
+    server_id: str,
+    owner_id: str,
+    service: DiscordSettingsService = Depends(get_discord_service) # Магия DI
+):
+    return await service.create_new(server_id, owner_id) # Используем новый метод из BotBaseSettingsService
 
 @router.get("/", response_model=List[DiscordBotSettingsResponse])
-async def get_all_settings(db: AsyncSession = Depends(get_db)):
-    service = DiscordSettingsService(db)
-    return await service.get_all_servers_settings()
-
+async def get_all_settings(service: DiscordSettingsService = Depends(get_discord_service)):
+    return await service.get_all()
 
 @router.get("/{server_id}", response_model=DiscordBotSettingsResponse)
-async def get_settings_by_server(server_id: str, db: AsyncSession = Depends(get_db)):
-    service = DiscordSettingsService(db)
-    return await service.get_server_settings(server_id)
-
+async def get_settings_by_server(
+    server_id: str,
+    service: DiscordSettingsService = Depends(get_discord_service)
+):
+    return await service.get_by_server_id(server_id)
 
 @router.patch("/{server_id}", response_model=DiscordBotSettingsResponse)
-async def update_settings(server_id: str, payload: DiscordBotSettingsUpdate, db: AsyncSession = Depends(get_db)):
-    service = DiscordSettingsService(db)
-    return await service.update_server_settings(server_id, payload)
-
-
-@router.patch("/{server_id}/banwords/add", response_model=DiscordBotSettingsResponse)
-async def add_banword_endpoint(
+async def update_settings(
     server_id: str,
-    payload: BanwordOperation,
-    db: AsyncSession = Depends(get_db)
+    payload: DiscordBotSettingsUpdate,
+    service: DiscordSettingsService = Depends(get_discord_service)
 ):
-    service = DiscordSettingsService(db)
-    return await service.add_banwords(server_id, payload.words)
+    return await service.update(server_id, payload.model_dump())
 
-@router.patch("/{server_id}/banwords/remove", response_model=DiscordBotSettingsResponse)
-async def remove_banword_endpoint(server_id: str, word: str, db: AsyncSession = Depends(get_db)):
-    service = DiscordSettingsService(db)
-    return await service.remove_banword(server_id, word)
